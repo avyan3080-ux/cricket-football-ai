@@ -70,3 +70,30 @@ document.getElementById("result").innerText="FOOTBALL ANALYSIS\n"+a+" "+x+" - "+
 </script>
 </body>
 </html>
+<hr>
+<h2>Match Analysis</h2>
+
+<label>पहली टीम का नाम:</label>
+<input type="text" id="team1" placeholder="Team 1">
+
+<label>दूसरी टीम का नाम:</label>
+<input type="text" id="team2" placeholder="Team 2">
+
+<button onclick="analyzeMatch()">विश्लेषण करें</button>
+
+<h3 id="result"></h3>
+
+<script>
+function analyzeMatch() {
+  let a = document.getElementById("team1").value;
+  let b = document.getElementById("team2").value;
+
+  if (!a || !b) {
+    document.getElementById("result").innerText =
+      "दोनों टीमों के नाम लिखें।";
+  } else {
+    document.getElementById("result").innerText =
+      a + " और " + b + " के मैच का विश्लेषण जल्द उपलब्ध होगा।";
+  }
+}
+</script>
