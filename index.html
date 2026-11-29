@@ -1,99 +1,113 @@
 
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sports AI Agent</title>
 <style>
-body{background:#101827;color:white;font-family:Arial;padding:15px}
-h1{text-align:center;color:#38bdf8}
-.card{background:#1e293b;padding:16px;margin:15px 0;border-radius:12px}
-input,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border-radius:7px}
-button{background:#0284c7;color:white;border:0;font-size:16px}
-#result{white-space:pre-line;line-height:1.7}
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#101827;color:white;font-family:Arial,sans-serif}
+h1{text-align:center;color:#34d399}
+h2{color:#34d399}
+.card{background:#1e293b;padding:18px;margin:18px 0;border-radius:14px}
+label{display:block;margin-top:12px;color:#dbeafe;font-weight:bold}
+input{width:100%;padding:13px;margin-top:7px;border:0;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;margin-top:16px;background:#10b981;color:#052e24;border:0;border-radius:9px;font-size:17px;font-weight:bold}
+.result{margin-top:15px;padding:14px;background:#0f172a;border-radius:9px;line-height:1.8;white-space:pre-line}
 </style>
 </head>
 <body>
-<h1>🏏 Sports AI Agent ⚽</h1>
+<h1>🏆 SPORTS AI AGENT</h1>
+<p style="text-align:center">Football & Cricket Match Analysis</p>
+
 <div class="card">
-<h2>Cricket Analysis</h2>
-<input id="score" type="number" placeholder="Current Score">
-<input id="wickets" type="number" placeholder="Wickets Lost">
-<input id="overs" type="number" step="0.1" placeholder="Overs Completed">
-<input id="target" type="number" placeholder="Target (optional)">
-<button onclick="cricket()">Analyze Cricket</button>
+<h2>⚽ FOOTBALL</h2>
+<label>Team 1 का नाम</label>
+<input id="fteam1" placeholder="Team 1">
+<label>Team 2 का नाम</label>
+<input id="fteam2" placeholder="Team 2">
+<label>Team 1 का स्कोर</label>
+<input id="fscore1" type="number" min="0" placeholder="0">
+<label>Team 2 का स्कोर</label>
+<input id="fscore2" type="number" min="0" placeholder="0">
+<label>मैच का मिनट</label>
+<input id="fminute" type="number" min="0" max="130" placeholder="जैसे 65">
+<button onclick="football()">Football Analysis</button>
+<div class="result" id="fresult">यहाँ परिणाम दिखेगा।</div>
 </div>
+
 <div class="card">
-<h2>Football Analysis</h2>
-<input id="team1" placeholder="Team 1">
-<input id="team2" placeholder="Team 2">
-<input id="minute" type="number" placeholder="Match Minute">
-<input id="g1" type="number" placeholder="Team 1 Goals">
-<input id="g2" type="number" placeholder="Team 2 Goals">
-<button onclick="football()">Analyze Football</button>
+<h2>🏏 CRICKET</h2>
+<label>Team 1 का नाम</label>
+<input id="cteam1" placeholder="Team 1">
+<label>Team 2 का नाम</label>
+<input id="cteam2" placeholder="Team 2">
+<label>Team 1 का स्कोर</label>
+<input id="cscore1" type="number" min="0" placeholder="जैसे 165">
+<label>Team 1 के ओवर</label>
+<input id="cover1" type="number" min="0" max="50" step="0.1" placeholder="जैसे 20">
+<label>Team 2 का स्कोर</label>
+<input id="cscore2" type="number" min="0" placeholder="जैसे 80">
+<label>Team 2 के ओवर</label>
+<input id="cover2" type="number" min="0" max="50" step="0.1" placeholder="जैसे 10">
+<label>Team 2 के विकेट</label>
+<input id="cwickets" type="number" min="0" max="10" placeholder="जैसे 3">
+<button onclick="cricket()">Cricket Analysis</button>
+<div class="result" id="cresult">यहाँ परिणाम दिखेगा।</div>
 </div>
-<div class="card">
-<h2>Analysis Result</h2>
-<div id="result">Match details enter karein.</div>
-</div>
+
 <script>
-function cricket(){
-let s=Number(document.getElementById("score").value);
-let w=Number(document.getElementById("wickets").value);
-let o=Number(document.getElementById("overs").value);
-let t=Number(document.getElementById("target").value);
-if(document.getElementById("score").value===""||document.getElementById("wickets").value===""||document.getElementById("overs").value===""||o<=0||o>20||w<0||w>10){
-document.getElementById("result").innerText="Sahi details bharein.";
-return;
-}
-let msg="CRICKET ANALYSIS\nRun Rate: "+(s/o).toFixed(2)+"\nWickets Remaining: "+(10-w);
-if(document.getElementById("target").value!==""){
-msg+="\nRuns Needed: "+(t-s);
-if(o<20)msg+="\nRequired Run Rate: "+((t-s)/(20-o)).toFixed(2);
-}
-document.getElementById("result").innerText=msg+"\n\nBasic statistical analysis only.";
-}
 function football(){
-let a=document.getElementById("team1").value||"Team 1";
-let b=document.getElementById("team2").value||"Team 2";
-let m=Number(document.getElementById("minute").value);
-let x=Number(document.getElementById("g1").value);
-let y=Number(document.getElementById("g2").value);
-if(document.getElementById("minute").value===""||document.getElementById("g1").value===""||document.getElementById("g2").value===""){
-document.getElementById("result").innerText="Sahi details bharein.";
-return;
+const a=document.getElementById("fteam1").value.trim();
+const b=document.getElementById("fteam2").value.trim();
+const x=document.getElementById("fscore1").value;
+const y=document.getElementById("fscore2").value;
+const m=document.getElementById("fminute").value;
+const r=document.getElementById("fresult");
+if(!a||!b||x===""||y===""){
+r.innerText="दोनों टीमों के नाम और स्कोर भरें।";return;
 }
-let status=x>y?a+" aage hai":y>x?b+" aage hai":"Match barabari par hai";
-document.getElementById("result").innerText="FOOTBALL ANALYSIS\n"+a+" "+x+" - "+y+" "+b+"\nMinute: "+m+"\n"+status;
+let s1=Number(x),s2=Number(y);
+let msg="मैच: "+a+" बनाम "+b+"\nस्कोर: "+s1+" - "+s2+"\nसमय: "+(m||"नहीं दिया")+" मिनट\n";
+if(s1>s2)msg+=a+" फिलहाल आगे है।";
+else if(s2>s1)msg+=b+" फिलहाल आगे है।";
+else msg+="दोनों टीमें बराबरी पर हैं।";
+msg+="\nयह केवल स्कोर आधारित जानकारी है, जीत की गारंटी नहीं।";
+r.innerText=msg;
+}
+
+function cricket(){
+const a=document.getElementById("cteam1").value.trim();
+const b=document.getElementById("cteam2").value.trim();
+const x=document.getElementById("cscore1").value;
+const o=document.getElementById("cover1").value;
+const y=document.getElementById("cscore2").value;
+const p=document.getElementById("cover2").value;
+const w=document.getElementById("cwickets").value;
+const r=document.getElementById("cresult");
+if(!a||!b||x===""||o===""||y===""||p===""){
+r.innerText="दोनों टीमों के नाम, स्कोर और ओवर भरें।";return;
+}
+let s1=Number(x),s2=Number(y),ov1=Number(o),ov2=Number(p),wk=Number(w||0);
+let msg="मैच: "+a+" बनाम "+b+"\n";
+msg+=a+": "+s1+" रन ("+ov1+" ओवर)\n";
+msg+=b+": "+s2+"/"+wk+" ("+ov2+" ओवर)\n";
+if(s2>s1){
+msg+=b+" लक्ष्य पार कर चुकी है।";
+}else{
+let need=s1+1-s2;
+msg+="लक्ष्य: "+(s1+1)+" रन\n";
+msg+=b+" को जीत के लिए "+need+" रन चाहिए।\n";
+if(ov2<20){
+msg+="जरूरी रन रेट: "+(need/(20-ov2)).toFixed(2)+" प्रति ओवर।\n";
+}
+msg+="विकेट और पिच की स्थिति भी जीत के आकलन में महत्वपूर्ण हैं।";
+}
+msg+="\nयह सामान्य आँकड़ा आधारित विश्लेषण है।";
+r.innerText=msg;
 }
 </script>
 </body>
 </html>
-<hr>
-<h2>Match Analysis</h2>
-
-<label>पहली टीम का नाम:</label>
-<input type="text" id="team1" placeholder="Team 1">
-
-<label>दूसरी टीम का नाम:</label>
-<input type="text" id="team2" placeholder="Team 2">
-
-<button onclick="analyzeMatch()">विश्लेषण करें</button>
-
-<h3 id="result"></h3>
-
-<script>
-function analyzeMatch() {
-  let a = document.getElementById("team1").value;
-  let b = document.getElementById("team2").value;
-
-  if (!a || !b) {
-    document.getElementById("result").innerText =
-      "दोनों टीमों के नाम लिखें।";
-  } else {
-    document.getElementById("result").innerText =
-      a + " और " + b + " के मैच का विश्लेषण जल्द उपलब्ध होगा।";
-  }
-}
-</script>
