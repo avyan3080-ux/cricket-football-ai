@@ -185,23 +185,60 @@ function selectMatch(sport,index){
 }
 
 function analyzeMatch(){
- const sport=document.getElementById("aiSport").value;
- const a=document.getElementById("team1").value.trim();
- const b=document.getElementById("team2").value.trim();
- const data=document.getElementById("matchData").value.trim();
- const out=document.getElementById("aiResult");
+ const sport = document.getElementById("aiSport").value;
+ const a = document.getElementById("team1").value.trim();
+ const b = document.getElementById("team2").value.trim();
+ const data = document.getElementById("matchData").value.trim();
+ const out = document.getElementById("aiResult");
 
- if(!a||!b||!data){
-  out.textContent="दोनों टीमों के नाम और मैच की जानकारी भरें।";
+ if(!a || !b || !data){
+  out.textContent = "दोनों टीमों के नाम और मैच की जानकारी भरें।";
   return;
  }
 
- out.innerHTML="<b>मैच डेटा रिपोर्ट</b><br><br>"+
- "खेल: "+safe(sport)+"<br>"+
- "टीम 1: "+safe(a)+"<br>"+
- "टीम 2: "+safe(b)+"<br><br>"+
- "मैच की जानकारी:<br>"+safe(data)+
- "<br><br>यह उपलब्ध डेटा की शुरुआती रिपोर्ट है। वास्तविक जीत की संभावना के लिए अलग AI मॉडल और अधिक आँकड़े जरूरी हैं।";
+ try {
+  const m = JSON.parse(data);
+
+  const home = m.home || a;
+  const away = m.away || b;
+  const hs = m.home_score ?? "-";
+  const as = m.away_score ?? "-";
+  const status = m.status_text || m.status || "जानकारी उपलब्ध नहीं";
+  const competition = m.competition || "जानकारी उपलब्ध नहीं";
+
+  let result = "";
+
+  if(status.toLowerCase().includes("finish") ||
+     status.toLowerCase().includes("complete")){
+
+   if(Number(hs) > Number(as)){
+    result = home + " ने मैच जीत लिया।";
+   } else if(Number(as) > Number(hs)){
+    result = away + " ने मैच जीत लिया।";
+   } else {
+    result = "मैच बराबरी पर समाप्त हुआ।";
+   }
+
+  } else {
+   result = "मैच अभी समाप्त नहीं हुआ है। अंतिम परिणाम की पुष्टि नहीं की जा सकती।";
+  }
+
+  out.innerHTML = `
+   <h3>मैच विश्लेषण रिपोर्ट</h3>
+   <p><b>खेल:</b> ${sport}</p>
+   <p><b>टीम 1:</b> ${home}</p>
+   <p><b>टीम 2:</b> ${away}</p>
+   <p><b>स्कोर:</b> ${hs} - ${as}</p>
+   <p><b>स्थिति:</b> ${status}</p>
+   <p><b>टूर्नामेंट:</b> ${competition}</p>
+   <h3>मैच का निष्कर्ष</h3>
+   <p>${result}</p>
+   <p>टीमों के हाल के प्रदर्शन और अन्य आँकड़े उपलब्ध नहीं हैं, इसलिए जीत की प्रतिशत संभावना नहीं दी जा सकती।</p>
+  `;
+
+ } catch(error) {
+  out.textContent = "मैच डेटा सही JSON फॉर्मेट में नहीं है।";
+ }
 }
 
 async function searchTeamHistory(){
