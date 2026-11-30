@@ -248,6 +248,45 @@ function teamAnalysis() {
 style="padding:12px;background:green;color:white;border:0;border-radius:8px;">
 CRICKET + FOOTBALL AI ANALYSIS
 </button>
+<div id="liveMatches"></div>
+<script>
+async function loadMatches(sport) {
+ const box = document.getElementById("liveMatches");
+ box.textContent = "मैच लोड हो रहे हैं...";
+
+ try {
+  const url = "https://sportscore.com/api/widget/matches/?sport=" + sport + "&limit=10";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("डेटा नहीं मिला");
+
+  const data = await res.json();
+  box.innerHTML = "";
+
+  (data.matches || []).forEach(m => {
+   const card = document.createElement("p");
+   card.textContent =
+    (m.home || "?") + " " + (m.home_score ?? "-") +
+    " - " + (m.away_score ?? "-") + " " +
+    (m.away || "?") + " | " +
+    (m.status_text || m.status || "");
+   box.appendChild(card);
+  });
+
+  if (!data.matches || !data.matches.length) {
+   box.textContent = "अभी मैच उपलब्ध नहीं हैं।";
+  }
+ } catch (e) {
+  box.textContent = "डेटा लोड नहीं हुआ।";
+ }
+}
+</script>
+<button onclick="loadMatches('cricket')">
+CRICKET MATCHES
+</button>
+
+<button onclick="loadMatches('football')">
+FOOTBALL MATCHES
+</button>
 </html>
 
 
