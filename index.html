@@ -165,5 +165,49 @@ async function loadMatches(){
 loadMatches();
 setInterval(loadMatches,60000);
 </script>
+<section class="card" id="aiAnalysis">
+<h2>🤖 AI Match Analysis</h2>
+
+<label>खेल चुनें</label>
+<select id="aiSport">
+<option value="cricket">Cricket</option>
+<option value="football">Football</option>
+</select>
+
+<input id="team1" placeholder="Team 1 का नाम">
+<input id="team2" placeholder="Team 2 का नाम">
+
+<textarea id="matchData" placeholder="मैच का स्कोर, ओवर, विकेट, शॉट्स, पिच आदि की जानकारी लिखें" style="width:100%;min-height:100px;padding:12px;border-radius:8px"></textarea>
+
+<button onclick="analyzeMatch()">🔍 Analyze Match</button>
+
+<div id="aiResult" class="message">
+मैच की जानकारी भरकर Analyze दबाएँ।
+</div>
+</section>
+
+<script>
+function analyzeMatch(){
+ const sport=document.getElementById("aiSport").value;
+ const t1=document.getElementById("team1").value.trim();
+ const t2=document.getElementById("team2").value.trim();
+ const data=document.getElementById("matchData").value.trim();
+ const result=document.getElementById("aiResult");
+
+ if(!t1 || !t2 || !data){
+  result.textContent="दोनों टीमों के नाम और मैच की जानकारी भरें।";
+  return;
+ }
+
+ result.innerHTML=
+ "<b>मैच विश्लेषण</b><br><br>"+
+ "खेल: "+safe(sport)+"<br>"+
+ "टीम 1: "+safe(t1)+"<br>"+
+ "टीम 2: "+safe(t2)+"<br><br>"+
+ "दर्ज मैच डेटा: "+safe(data)+"<br><br>"+
+ "अभी यह प्रारंभिक डेटा रिपोर्ट है। वास्तविक जीत-हार की संभावना के लिए AI मॉडल और विश्वसनीय मैच आँकड़ों का कनेक्शन जोड़ना बाकी है।";
+}
+</script>
 </body>
 </html>
+
