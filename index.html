@@ -91,31 +91,22 @@ function showMatches(){
  const box = document.getElementById("matches");
  const query = document.getElementById("search").value.toLowerCase();
 
- const filtered = allMatches.filter(m=>{
-  const text = JSON.stringify(m).toLowerCase();
-  return text.includes(query);
- });
+ const filtered = allMatches.filter(m =>
+  JSON.stringify(m).toLowerCase().includes(query)
+ );
 
  if(!filtered.length){
-  box.innerHTML = '<div class="message">इस समय इस खोज से कोई मैच नहीं मिला।</div>';
+  box.innerHTML = '<div class="message">कोई मैच नहीं मिला।</div>';
   return;
  }
 
  box.innerHTML = filtered.map(m=>{
   const home = getName(m,["home","home_team","team1","localteam"],"Team 1");
   const away = getName(m,["away","away_team","team2","visitorteam"],"Team 2");
-  const homeScore = getName(m,["home_score","score_home","team1_score"],"");
-  const awayScore = getName(m,["away_score","score_away","team2_score"],"");
+  const hs = getName(m,["home_score","score_home","team1_score"],"");
+  const as = getName(m,["away_score","score_away","team2_score"],"");
   const status = getName(m,["status","state","match_status"],"स्थिति उपलब्ध नहीं");
   const competition = getName(m,["competition","league","tournament"],"");
-  const time = getName(m,["start_time","date","kickoff"],"");
-
-  let score = "";
-  if(homeScore !== "" || awayScore !== ""){
-   score = safe(homeScore) + " - " + safe(awayScore);
-  }else{
-   score = "स्कोर अभी उपलब्ध नहीं";
-  }
 
   return `
    <div class="card">
@@ -123,11 +114,32 @@ function showMatches(){
      <span>${safe(home)}</span>
      <span>${safe(away)}</span>
     </div>
-    <div class="score">${score}</div>
+    <div class="score">${safe(hs)} - ${safe(as)}</div>
     <div class="status">${safe(status)}</div>
-    <div class="competition">${safe(competition)} ${time ? " | "+safe(time) : ""}</div>
+    <div class="competition">${safe(competition)}</div>
+    <button onclick="analyzeLiveMatch(${allMatches.indexOf(m)})">
+     🤖 Analyze Match
+    </button>
    </div>`;
  }).join("");
+}
+
+function analyzeLiveMatch(index){
+ const m = allMatches[index];
+ if(!m) return;
+
+ document.getElementById("team1").value =
+  getName(m,["home","home_team","team1","localteam"],"Team 1");
+
+ document.getElementById("team2").value =
+  getName(m,["away","away_team","team2","visitorteam"],"Team 2");
+
+ document.getElementById("aiSport").value = currentSport;
+ document.getElementById("matchData").value = JSON.stringify(m,null,2);
+
+ document.getElementById("aiAnalysis").scrollIntoView({behavior:"smooth"});
+ document.getElementById("aiResult").textContent =
+  "मैच चुन लिया गया है। उपलब्ध आँकड़ों की रिपोर्ट देखने के लिए आगे बढ़ें।";
 }
 
 async function loadMatches(){
