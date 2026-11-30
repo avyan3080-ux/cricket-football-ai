@@ -226,6 +226,28 @@ function analyzeMatch() {
   alert("AI Match Analysis शुरू हो गया!");
 }
 </script>
+<script>
+function teamAnalysis() {
+ let sport = prompt("Cricket ya Football likhen");
+ let a = prompt("Team 1 ka naam");
+ let b = prompt("Team 2 ka naam");
+ if (!sport || !a || !b) return;
+
+ let s1 = Number(prompt(a + " ke points/score"));
+ let s2 = Number(prompt(b + " ke points/score"));
+
+ let result = s1 > s2 ? a + " फिलहाल आगे है" :
+ s2 > s1 ? b + " फिलहाल आगे है" :
+ "दोनों बराबर हैं";
+
+ alert(sport + " Analysis\n" + a + ": " + s1 +
+ "\n" + b + ": " + s2 + "\n" + result);
+}
+</script>
+<button onclick="teamAnalysis()"
+style="padding:12px;background:green;color:white;border:0;border-radius:8px;">
+CRICKET + FOOTBALL AI ANALYSIS
+</button>
 </html>
 
 
