@@ -1,32 +1,28 @@
 l
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cricket & Football Live Center</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricket & Football AI Center</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
-header{background:#172b49;padding:20px 14px;text-align:center}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:#172b49;padding:20px;text-align:center}
 h1{font-size:23px;margin:0 0 8px}
-header p{margin:0;color:#cbd5e1;font-size:13px}
-main{max-width:850px;margin:auto;padding:14px}
-.tabs{display:flex;gap:10px;margin:12px 0}
-button{border:0;border-radius:8px;padding:12px;background:#263b59;color:white;font-weight:bold;cursor:pointer}
-.tabs button{flex:1}
-button.active{background:#16865b}
-.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#refresh{background:#1674cf}
-#updated{font-size:12px;color:#b7c4d6}
-input{width:100%;padding:12px;border:1px solid #52627a;border-radius:8px;background:#1c2b40;color:white;margin:12px 0}
+header p{color:#cbd5e1;margin:0}
+main{max-width:900px;margin:auto;padding:14px}
+h2{color:#65d6ff;font-size:19px}
+button{border:0;border-radius:8px;padding:11px 14px;background:#1674cf;color:white;font-weight:bold;margin:5px 3px;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;background:#1c2b40;color:white;border:1px solid #52627a;border-radius:8px}
 .card{background:#1c2b40;border:1px solid #34445c;border-radius:12px;padding:14px;margin:12px 0}
 .teams{display:flex;justify-content:space-between;gap:12px;font-weight:bold;font-size:16px}
-.score{font-size:20px;color:#65d6a1;margin-top:12px}
+.team{flex:1;overflow-wrap:anywhere}
+.team:last-child{text-align:right}
+.score{font-size:21px;color:#65d6a1;margin-top:12px}
 .status{color:#ffd166;font-size:13px;margin-top:8px}
-.competition{color:#aebdd0;font-size:12px;margin-top:8px}
-.message{padding:18px;text-align:center;color:#cbd5e1}
+.small{color:#aebdd0;font-size:12px;margin-top:8px}
+.message{text-align:center;padding:15px;color:#cbd5e1}
 footer{text-align:center;padding:20px;color:#aebdd0;font-size:13px}
 footer a{color:#70c7ff}
 </style>
@@ -34,259 +30,209 @@ footer a{color:#70c7ff}
 <body>
 
 <header>
-<h1>🏏 Cricket & ⚽ Football</h1>
-<p>Live Match Score Center</p>
+<h1>🏏 CRICKET & ⚽ FOOTBALL</h1>
+<p>LIVE MATCH SCORE & ANALYSIS CENTER</p>
 </header>
 
 <main>
-<div class="tabs">
-<button id="cricketTab" class="active" onclick="changeSport('cricket')">🏏 Cricket</button>
-<button id="footballTab" onclick="changeSport('football')">⚽ Football</button>
-</div>
 
-<div class="actions">
-<button id="refresh" onclick="loadMatches()">↻ Refresh Score</button>
-<span id="updated">डेटा लोड हो रहा है...</span>
-</div>
+<button onclick="loadAllMatches()">↻ REFRESH ALL MATCHES</button>
+<span id="updated" class="small">मैच लोड हो रहे हैं...</span>
 
-<input id="search" type="search" placeholder="टीम या टूर्नामेंट खोजें..." oninput="showMatches()">
+<input id="search" type="search" placeholder="टीम या टूर्नामेंट खोजें..." oninput="renderAllMatches()">
 
-<div id="matches">
-<div class="message">मैचों का डेटा लोड हो रहा है...</div>
-</div>
-</main>
+<h2>🏏 CRICKET MATCHES</h2>
+<div id="cricketMatches" class="message">क्रिकेट मैच लोड हो रहे हैं...</div>
 
-<footer>
-<a href="https://sportscore.com/" rel="dofollow" target="_blank">Powered by SportScore</a>
-</footer>
+<h2>⚽ FOOTBALL MATCHES</h2>
+<div id="footballMatches" class="message">फुटबॉल मैच लोड हो रहे हैं...</div>
 
-<script>
-let currentSport = "cricket";
-let allMatches = [];
-
-function changeSport(sport){
- currentSport = sport;
- document.getElementById("cricketTab").classList.toggle("active",sport==="cricket");
- document.getElementById("footballTab").classList.toggle("active",sport==="football");
- document.getElementById("search").value = "";
- loadMatches();
-}
-
-function safe(value){
- return String(value ?? "").replace(/[&<>"']/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
- });
-}
-
-function getName(match,keys,fallback){
- for(const key of keys){
-  if(match[key] !== undefined && match[key] !== null && match[key] !== ""){
-   return match[key];
-  }
- }
- return fallback;
-}
-
-function showMatches(){
- const box = document.getElementById("matches");
- const query = document.getElementById("search").value.toLowerCase();
-
- const filtered = allMatches.filter(m =>
-  JSON.stringify(m).toLowerCase().includes(query)
- );
-
- if(!filtered.length){
-  box.innerHTML = '<div class="message">कोई मैच नहीं मिला।</div>';
-  return;
- }
-
- box.innerHTML = filtered.map(m=>{
-  const home = getName(m,["home","home_team","team1","localteam"],"Team 1");
-  const away = getName(m,["away","away_team","team2","visitorteam"],"Team 2");
-  const hs = getName(m,["home_score","score_home","team1_score"],"");
-  const as = getName(m,["away_score","score_away","team2_score"],"");
-  const status = getName(m,["status","state","match_status"],"स्थिति उपलब्ध नहीं");
-  const competition = getName(m,["competition","league","tournament"],"");
-
-  return `
-   <div class="card">
-    <div class="teams">
-     <span>${safe(home)}</span>
-     <span>${safe(away)}</span>
-    </div>
-    <div class="score">${safe(hs)} - ${safe(as)}</div>
-    <div class="status">${safe(status)}</div>
-    <div class="competition">${safe(competition)}</div>
-    <button onclick="analyzeLiveMatch(${allMatches.indexOf(m)})">
-     🤖 Analyze Match
-    </button>
-   </div>`;
- }).join("");
-}
-
-function analyzeLiveMatch(index){
- const m = allMatches[index];
- if(!m) return;
-
- document.getElementById("team1").value =
-  getName(m,["home","home_team","team1","localteam"],"Team 1");
-
- document.getElementById("team2").value =
-  getName(m,["away","away_team","team2","visitorteam"],"Team 2");
-
- document.getElementById("aiSport").value = currentSport;
- document.getElementById("matchData").value = JSON.stringify(m,null,2);
-
- document.getElementById("aiAnalysis").scrollIntoView({behavior:"smooth"});
- document.getElementById("aiResult").textContent =
-  "मैच चुन लिया गया है। उपलब्ध आँकड़ों की रिपोर्ट देखने के लिए आगे बढ़ें।";
-}
-
-async function loadMatches(){
- const box = document.getElementById("matches");
- const updated = document.getElementById("updated");
- updated.textContent = "डेटा अपडेट हो रहा है...";
-
- try{
-  const url = "https://sportscore.com/api/widget/matches/?sport="+currentSport+"&limit=30";
-  const response = await fetch(url);
-
-  if(!response.ok){
-   throw new Error("Server response: "+response.status);
-  }
-
-  const data = await response.json();
-  if(!data || !Array.isArray(data.matches)){
-   throw new Error("मैच डेटा का फॉर्मेट समझ नहीं आया");
-  }
-
-  allMatches = data.matches;
-  showMatches();
-
-  updated.textContent = "आखिरी अपडेट: "+new Date().toLocaleTimeString("hi-IN");
-  if(!allMatches.length){
-   box.innerHTML = '<div class="message">अभी इस खेल के मैच उपलब्ध नहीं हैं। बाद में Refresh करें।</div>';
-  }
-
- }catch(error){
-  box.innerHTML = '<div class="message">डेटा लोड नहीं हो पाया। इंटरनेट जाँचें और Refresh दबाएँ।<br><br>'+safe(error.message)+'</div>';
-  updated.textContent = "अपडेट असफल";
- }
-}
-
-loadMatches();
-setInterval(loadMatches,60000);
-</script>
-<section class="card" id="aiAnalysis">
-<h2>🤖 AI Match Analysis</h2>
-
+<section class="card" id="analysis">
+<h2>🤖 MATCH ANALYSIS</h2>
 <label>खेल चुनें</label>
 <select id="aiSport">
 <option value="cricket">Cricket</option>
 <option value="football">Football</option>
 </select>
-
 <input id="team1" placeholder="Team 1 का नाम">
 <input id="team2" placeholder="Team 2 का नाम">
-
-<textarea id="matchData" placeholder="मैच का स्कोर, ओवर, विकेट, शॉट्स, पिच आदि की जानकारी लिखें" style="width:100%;min-height:100px;padding:12px;border-radius:8px"></textarea>
-
-<button onclick="analyzeMatch()">🔍 Analyze Match</button>
-
-<div id="aiResult" class="message">
-मैच की जानकारी भरकर Analyze दबाएँ।
-</div>
+<textarea id="matchData" rows="5" placeholder="स्कोर, ओवर, विकेट, शॉट्स, पिच और मैच की जानकारी"></textarea>
+<button onclick="analyzeMatch()">🔍 ANALYZE MATCH</button>
+<div id="aiResult" class="message">मैच की जानकारी भरकर Analyze दबाएँ।</div>
 </section>
 
-<script>
-function analyzeMatch(){
- const sport=document.getElementById("aiSport").value;
- const t1=document.getElementById("team1").value.trim();
- const t2=document.getElementById("team2").value.trim();
- const data=document.getElementById("matchData").value.trim();
- const result=document.getElementById("aiResult");
+<section class="card">
+<h2>📊 TEAM HISTORY</h2>
+<select id="historySport">
+<option value="cricket">Cricket</option>
+<option value="football">Football</option>
+</select>
+<input id="historyTeam" placeholder="टीम का नाम लिखें">
+<button onclick="searchTeamHistory()">SEARCH TEAM HISTORY</button>
+<div id="historyResult" class="message">टीम का नाम भरकर खोजें।</div>
+</section>
 
- if(!t1 || !t2 || !data){
-  result.textContent="दोनों टीमों के नाम और मैच की जानकारी भरें।";
+</main>
+
+<footer>
+<a href="https://sportscore.com/" target="_blank" rel="noopener">Powered by SportScore</a>
+</footer>
+
+<script>
+let cricketData=[];
+let footballData=[];
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function getValue(m,keys,fallback="-"){
+ for(const key of keys){
+  let v=m[key];
+  if(v!==undefined && v!==null && v!==""){
+   if(typeof v==="object") v=v.name||v.title||"";
+   if(v!=="") return v;
+  }
+ }
+ return fallback;
+}
+
+function getList(data){
+ if(Array.isArray(data)) return data;
+ for(const key of ["matches","data","results"]){
+  if(Array.isArray(data[key])) return data[key];
+ }
+ return [];
+}
+
+async function fetchSport(sport){
+ const url="https://sportscore.com/api/widget/matches/?sport="+sport+"&limit=30";
+ const response=await fetch(url);
+ if(!response.ok) throw new Error("Server error "+response.status);
+ return getList(await response.json());
+}
+
+async function loadAllMatches(){
+ document.getElementById("updated").textContent="मैच अपडेट हो रहे हैं...";
+ const results=await Promise.allSettled([
+  fetchSport("cricket"),
+  fetchSport("football")
+ ]);
+
+ if(results[0].status==="fulfilled") cricketData=results[0].value;
+ if(results[1].status==="fulfilled") footballData=results[1].value;
+
+ renderAllMatches();
+
+ const errors=[];
+ if(results[0].status==="rejected") errors.push("Cricket");
+ if(results[1].status==="rejected") errors.push("Football");
+
+ document.getElementById("updated").textContent=
+ "आखिरी अपडेट: "+new Date().toLocaleTimeString("hi-IN")+
+ (errors.length?" | डेटा नहीं मिला: "+errors.join(", "):"");
+}
+
+function renderSport(list,container){
+ const box=document.getElementById(container);
+ if(!list.length){
+  box.innerHTML='<div class="message">अभी मैच उपलब्ध नहीं हैं।</div>';
   return;
  }
 
- result.innerHTML=
- "<b>मैच विश्लेषण</b><br><br>"+
+ box.innerHTML=list.map((m,index)=>{
+  const home=getValue(m,["home","home_team","team1","localteam","home_name"],"Team 1");
+  const away=getValue(m,["away","away_team","team2","visitorteam","away_name"],"Team 2");
+  const hs=getValue(m,["home_score","score_home","team1_score"],"-");
+  const as=getValue(m,["away_score","score_away","team2_score"],"-");
+  const status=getValue(m,["status_text","status","state","match_status"],"स्थिति उपलब्ध नहीं");
+  const league=getValue(m,["competition","league","tournament"],"");
+  const sport=container==="cricketMatches"?"cricket":"football";
+
+  return `<div class="card">
+   <div class="teams">
+    <span class="team">${safe(home)}</span>
+    <span class="team">${safe(away)}</span>
+   </div>
+   <div class="score">${safe(hs)} - ${safe(as)}</div>
+   <div class="status">${safe(status)}</div>
+   <div class="small">${safe(league)}</div>
+   <button onclick="selectMatch('${sport}',${index})">🤖 Analyze Match</button>
+  </div>`;
+ }).join("");
+}
+
+function renderAllMatches(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const filter=list=>list.filter(m=>JSON.stringify(m).toLowerCase().includes(q));
+ renderSport(filter(cricketData),"cricketMatches");
+ renderSport(filter(footballData),"footballMatches");
+}
+
+function selectMatch(sport,index){
+ const list=sport==="cricket"?cricketData:footballData;
+ const m=list[index];
+ if(!m) return;
+
+ document.getElementById("aiSport").value=sport;
+ document.getElementById("team1").value=getValue(m,["home","home_team","team1","localteam"],"Team 1");
+ document.getElementById("team2").value=getValue(m,["away","away_team","team2","visitorteam"],"Team 2");
+ document.getElementById("matchData").value=JSON.stringify(m,null,2);
+ document.getElementById("aiResult").textContent="मैच चुना गया है। Analyze दबाएँ।";
+ document.getElementById("analysis").scrollIntoView({behavior:"smooth"});
+}
+
+function analyzeMatch(){
+ const sport=document.getElementById("aiSport").value;
+ const a=document.getElementById("team1").value.trim();
+ const b=document.getElementById("team2").value.trim();
+ const data=document.getElementById("matchData").value.trim();
+ const out=document.getElementById("aiResult");
+
+ if(!a||!b||!data){
+  out.textContent="दोनों टीमों के नाम और मैच की जानकारी भरें।";
+  return;
+ }
+
+ out.innerHTML="<b>मैच डेटा रिपोर्ट</b><br><br>"+
  "खेल: "+safe(sport)+"<br>"+
- "टीम 1: "+safe(t1)+"<br>"+
- "टीम 2: "+safe(t2)+"<br><br>"+
- "दर्ज मैच डेटा: "+safe(data)+"<br><br>"+
- "अभी यह प्रारंभिक डेटा रिपोर्ट है। वास्तविक जीत-हार की संभावना के लिए AI मॉडल और विश्वसनीय मैच आँकड़ों का कनेक्शन जोड़ना बाकी है।";
+ "टीम 1: "+safe(a)+"<br>"+
+ "टीम 2: "+safe(b)+"<br><br>"+
+ "मैच की जानकारी:<br>"+safe(data)+
+ "<br><br>यह उपलब्ध डेटा की शुरुआती रिपोर्ट है। वास्तविक जीत की संभावना के लिए अलग AI मॉडल और अधिक आँकड़े जरूरी हैं।";
 }
-</script>
-</body>
-<script>
-function analyzeMatch() {
-  alert("AI Match Analysis शुरू हो गया!");
-}
-</script>
-<script>
-function teamAnalysis() {
- let sport = prompt("Cricket ya Football likhen");
- let a = prompt("Team 1 ka naam");
- let b = prompt("Team 2 ka naam");
- if (!sport || !a || !b) return;
 
- let s1 = Number(prompt(a + " ke points/score"));
- let s2 = Number(prompt(b + " ke points/score"));
+async function searchTeamHistory(){
+ const sport=document.getElementById("historySport").value;
+ const team=document.getElementById("historyTeam").value.trim();
+ const out=document.getElementById("historyResult");
 
- let result = s1 > s2 ? a + " फिलहाल आगे है" :
- s2 > s1 ? b + " फिलहाल आगे है" :
- "दोनों बराबर हैं";
+ if(!team){
+  out.textContent="पहले टीम का नाम लिखें।";
+  return;
+ }
 
- alert(sport + " Analysis\n" + a + ": " + s1 +
- "\n" + b + ": " + s2 + "\n" + result);
-}
-</script>
-<button onclick="teamAnalysis()"
-style="padding:12px;background:green;color:white;border:0;border-radius:8px;">
-CRICKET + FOOTBALL AI ANALYSIS
-</button>
-<div id="liveMatches"></div>
-<script>
-async function loadMatches(sport) {
- const box = document.getElementById("liveMatches");
- box.textContent = "मैच लोड हो रहे हैं...";
+ out.textContent="टीम की जानकारी खोजी जा रही है...";
 
- try {
-  const url = "https://sportscore.com/api/widget/matches/?sport=" + sport + "&limit=10";
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("डेटा नहीं मिला");
+ try{
+  const url="https://sportscore.com/api/widget/team/?sport="+
+  encodeURIComponent(sport)+"&slug="+encodeURIComponent(team.toLowerCase().replace(/\s+/g,"-"))+"&limit=5";
 
-  const data = await res.json();
-  box.innerHTML = "";
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("टीम हिस्ट्री उपलब्ध नहीं है");
 
-  (data.matches || []).forEach(m => {
-   const card = document.createElement("p");
-   card.textContent =
-    (m.home || "?") + " " + (m.home_score ?? "-") +
-    " - " + (m.away_score ?? "-") + " " +
-    (m.away || "?") + " | " +
-    (m.status_text || m.status || "");
-   box.appendChild(card);
-  });
-
-  if (!data.matches || !data.matches.length) {
-   box.textContent = "अभी मैच उपलब्ध नहीं हैं।";
-  }
- } catch (e) {
-  box.textContent = "डेटा लोड नहीं हुआ।";
+  const data=await response.json();
+  out.textContent=JSON.stringify(data,null,2);
+ }catch(error){
+  out.textContent="टीम हिस्ट्री नहीं मिली। API में टीम का सही slug या डेटा उपलब्ध होना जरूरी है।";
  }
 }
+
+loadAllMatches();
+setInterval(loadAllMatches,60000);
 </script>
-<button onclick="loadMatches('cricket')">
-CRICKET MATCHES
-</button>
 
-<button onclick="loadMatches('football')">
-FOOTBALL MATCHES
-</button>
+</body>
 </html>
-
-
